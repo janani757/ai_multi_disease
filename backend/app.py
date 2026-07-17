@@ -1,3 +1,6 @@
+import eventlet
+eventlet.monkey_patch()
+
 import os
 
 from flask import Flask
@@ -47,9 +50,7 @@ def create_app():
 
         print("Using SQLite Database")
 
-
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-
 
     # ===============================
     # JWT CONFIG
@@ -59,7 +60,6 @@ def create_app():
         "JWT_SECRET_KEY",
         "ai-hospital-secret-key"
     )
-
 
     # ===============================
     # CORS
@@ -74,7 +74,6 @@ def create_app():
         }
     )
 
-
     # ===============================
     # INITIALIZE EXTENSIONS
     # ===============================
@@ -83,56 +82,30 @@ def create_app():
     jwt.init_app(app)
     bcrypt.init_app(app)
 
-
     # ===============================
     # REGISTER ROUTES
     # ===============================
 
-    app.register_blueprint(
-        auth_bp,
-        url_prefix="/auth"
-    )
+    app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(patient_bp, url_prefix="/patients")
+    app.register_blueprint(doctor_bp, url_prefix="/doctors")
+    app.register_blueprint(appointment_bp, url_prefix="/appointments")
+    app.register_blueprint(predict_bp, url_prefix="/predict")
+    app.register_blueprint(history_bp, url_prefix="/history")
+    app.register_blueprint(analytics_bp, url_prefix="/analytics")
+    app.register_blueprint(chatbot_bp, url_prefix="/chatbot")
+    app.register_blueprint(report_bp, url_prefix="/reports")
 
-    app.register_blueprint(
-        patient_bp,
-        url_prefix="/patients"
-    )
+    # ===============================
+    # HEALTH CHECK
+    # ===============================
 
-    app.register_blueprint(
-        doctor_bp,
-        url_prefix="/doctors"
-    )
-
-    app.register_blueprint(
-        appointment_bp,
-        url_prefix="/appointments"
-    )
-
-    app.register_blueprint(
-        predict_bp,
-        url_prefix="/predict"
-    )
-
-    app.register_blueprint(
-        history_bp,
-        url_prefix="/history"
-    )
-
-    app.register_blueprint(
-        analytics_bp,
-        url_prefix="/analytics"
-    )
-
-    app.register_blueprint(
-        chatbot_bp,
-        url_prefix="/chatbot"
-    )
-
-    app.register_blueprint(
-        report_bp,
-        url_prefix="/reports"
-    )
-
+    @app.route("/")
+    def home():
+        return {
+            "status": "success",
+            "message": "AI Multi Disease Backend is running"
+        }, 200
 
     # ===============================
     # CREATE DATABASE TABLES
@@ -140,7 +113,6 @@ def create_app():
 
     with app.app_context():
         db.create_all()
-
 
     # ===============================
     # SOCKET.IO
@@ -151,27 +123,25 @@ def create_app():
         cors_allowed_origins="*"
     )
 
-
     return app
 
 
+# ===============================
+# GUNICORN ENTRY POINT
+# ===============================
 
-# Gunicorn entry point
 app = create_app()
 
 
+# ===============================
+# LOCAL RUN
+# ===============================
 
-# Local testing only
 if __name__ == "__main__":
 
     socketio.run(
         app,
         host="0.0.0.0",
-        port=int(
-            os.getenv(
-                "PORT",
-                5000
-            )
-        ),
+        port=int(os.getenv("PORT", 5000)),
         debug=False
     )
