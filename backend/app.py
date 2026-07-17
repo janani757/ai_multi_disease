@@ -1,6 +1,3 @@
-import eventlet
-eventlet.monkey_patch()
-
 import os
 
 from flask import Flask
@@ -24,14 +21,9 @@ def create_app():
 
     app = Flask(__name__)
 
-    # ===============================
-    # DATABASE CONFIGURATION
-    # ===============================
-
     database_url = os.getenv("DATABASE_URL")
 
     if database_url:
-
         database_url = database_url.replace(
             "postgres://",
             "postgresql://",
@@ -39,31 +31,18 @@ def create_app():
         )
 
         app.config["SQLALCHEMY_DATABASE_URI"] = database_url
-
         print("Using PostgreSQL Database")
 
     else:
-
-        app.config["SQLALCHEMY_DATABASE_URI"] = (
-            "sqlite:///hospital.db"
-        )
-
+        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///hospital.db"
         print("Using SQLite Database")
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-
-    # ===============================
-    # JWT CONFIG
-    # ===============================
 
     app.config["JWT_SECRET_KEY"] = os.getenv(
         "JWT_SECRET_KEY",
         "ai-hospital-secret-key"
     )
-
-    # ===============================
-    # CORS
-    # ===============================
 
     CORS(
         app,
@@ -74,17 +53,15 @@ def create_app():
         }
     )
 
-    # ===============================
-    # INITIALIZE EXTENSIONS
-    # ===============================
-
     db.init_app(app)
     jwt.init_app(app)
     bcrypt.init_app(app)
 
-    # ===============================
-    # REGISTER ROUTES
-    # ===============================
+    socketio.init_app(
+        app,
+        cors_allowed_origins="*",
+        async_mode="threading"
+    )
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(patient_bp, url_prefix="/patients")
@@ -96,10 +73,6 @@ def create_app():
     app.register_blueprint(chatbot_bp, url_prefix="/chatbot")
     app.register_blueprint(report_bp, url_prefix="/reports")
 
-    # ===============================
-    # HEALTH CHECK
-    # ===============================
-
     @app.route("/")
     def home():
         return {
@@ -107,35 +80,14 @@ def create_app():
             "message": "AI Multi Disease Backend is running"
         }, 200
 
-    # ===============================
-    # CREATE DATABASE TABLES
-    # ===============================
-
     with app.app_context():
         db.create_all()
-
-    # ===============================
-    # SOCKET.IO
-    # ===============================
-
-    socketio.init_app(
-        app,
-        cors_allowed_origins="*"
-    )
 
     return app
 
 
-# ===============================
-# GUNICORN ENTRY POINT
-# ===============================
-
 app = create_app()
 
-
-# ===============================
-# LOCAL RUN
-# ===============================
 
 if __name__ == "__main__":
 
