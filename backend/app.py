@@ -21,41 +21,49 @@ def create_app():
 
     app = Flask(__name__)
 
-    # ==========================================
-    # DATABASE CONFIG
-    # ==========================================
+    # ===============================
+    # DATABASE CONFIGURATION
+    # ===============================
 
-    DATABASE_URL = os.getenv("DATABASE_URL")
+    database_url = os.getenv("DATABASE_URL")
 
-    if DATABASE_URL:
+    if database_url:
 
-        # Render / Neon PostgreSQL
-        DATABASE_URL = DATABASE_URL.replace(
+        database_url = database_url.replace(
             "postgres://",
             "postgresql://",
             1
         )
 
-        app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
+        app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 
-        print("\nUsing PostgreSQL Database\n")
+        print("Using PostgreSQL Database")
 
     else:
 
-        # Local SQLite
-        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///hospital.db"
+        app.config["SQLALCHEMY_DATABASE_URI"] = (
+            "sqlite:///hospital.db"
+        )
 
-        print("\nUsing Local SQLite Database\n")
+        print("Using SQLite Database")
+
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+
+    # ===============================
+    # JWT CONFIG
+    # ===============================
+
     app.config["JWT_SECRET_KEY"] = os.getenv(
         "JWT_SECRET_KEY",
         "ai-hospital-secret-key"
     )
 
-    # ==========================================
+
+    # ===============================
     # CORS
-    # ==========================================
+    # ===============================
 
     CORS(
         app,
@@ -66,55 +74,104 @@ def create_app():
         }
     )
 
-    # ==========================================
-    # INIT EXTENSIONS
-    # ==========================================
+
+    # ===============================
+    # INITIALIZE EXTENSIONS
+    # ===============================
 
     db.init_app(app)
     jwt.init_app(app)
     bcrypt.init_app(app)
 
-    # ==========================================
-    # REGISTER BLUEPRINTS
-    # ==========================================
 
-    app.register_blueprint(auth_bp, url_prefix="/auth")
-    app.register_blueprint(patient_bp, url_prefix="/patients")
-    app.register_blueprint(doctor_bp, url_prefix="/doctors")
-    app.register_blueprint(appointment_bp, url_prefix="/appointments")
-    app.register_blueprint(predict_bp, url_prefix="/predict")
-    app.register_blueprint(history_bp, url_prefix="/history")
-    app.register_blueprint(analytics_bp, url_prefix="/analytics")
-    app.register_blueprint(chatbot_bp, url_prefix="/chatbot")
-    app.register_blueprint(report_bp, url_prefix="/reports")
+    # ===============================
+    # REGISTER ROUTES
+    # ===============================
 
-    # ==========================================
-    # CREATE TABLES
-    # ==========================================
+    app.register_blueprint(
+        auth_bp,
+        url_prefix="/auth"
+    )
+
+    app.register_blueprint(
+        patient_bp,
+        url_prefix="/patients"
+    )
+
+    app.register_blueprint(
+        doctor_bp,
+        url_prefix="/doctors"
+    )
+
+    app.register_blueprint(
+        appointment_bp,
+        url_prefix="/appointments"
+    )
+
+    app.register_blueprint(
+        predict_bp,
+        url_prefix="/predict"
+    )
+
+    app.register_blueprint(
+        history_bp,
+        url_prefix="/history"
+    )
+
+    app.register_blueprint(
+        analytics_bp,
+        url_prefix="/analytics"
+    )
+
+    app.register_blueprint(
+        chatbot_bp,
+        url_prefix="/chatbot"
+    )
+
+    app.register_blueprint(
+        report_bp,
+        url_prefix="/reports"
+    )
+
+
+    # ===============================
+    # CREATE DATABASE TABLES
+    # ===============================
 
     with app.app_context():
         db.create_all()
 
-    # ==========================================
+
+    # ===============================
     # SOCKET.IO
-    # ==========================================
+    # ===============================
 
     socketio.init_app(
         app,
         cors_allowed_origins="*"
     )
 
+
     return app
 
 
+
+# Gunicorn entry point
 app = create_app()
 
 
+
+# Local testing only
 if __name__ == "__main__":
 
     socketio.run(
         app,
         host="0.0.0.0",
-        port=int(os.getenv("PORT", 5000)),
-        debug=True
+        port=int(
+            os.getenv(
+                "PORT",
+                5000
+            )
+        ),
+        debug=False
     )
