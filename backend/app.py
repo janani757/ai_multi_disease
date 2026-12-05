@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 # Configuration and extensions
 from backend.config import Config
-from backend.extensions import db, jwt
+from backend.extensions import db, jwt, migrate
 
 # Route blueprints
 from backend.routes.auth import auth_bp
@@ -33,12 +33,15 @@ load_dotenv()
 app = Flask(__name__)
 app.config.from_object(Config)
 
-# Initialize extensions
+# Configure CORS
 CORS(app, resources={r"/*": {"origins": "*"}})
 
+# Initialize extensions
 db.init_app(app)
 jwt.init_app(app)
+migrate.init_app(app, db)
 
+# Initialize SocketIO
 socketio = SocketIO(
     app,
     cors_allowed_origins="*",
@@ -77,11 +80,6 @@ def health():
     return jsonify({
         "status": "healthy"
     })
-
-
-# Create database tables
-with app.app_context():
-    db.create_all()
 
 
 # Run application
