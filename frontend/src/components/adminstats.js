@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import axios from "axios";
 
 export default function AdminStats() {
@@ -23,10 +23,10 @@ export default function AdminStats() {
         try {
 
             const patientRes =
-                await axios.get("http://127.0.0.1:5000/patient/");
+                await axios.get("http://127.0.0.1:5000/api/patients/");
 
             const appointmentRes =
-                await axios.get("http://127.0.0.1:5000/appointment/");
+                await axios.get("http://127.0.0.1:5000/api/appointments/");
 
             setStats({
 

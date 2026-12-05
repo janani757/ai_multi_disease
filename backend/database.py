@@ -1,1 +1,2 @@
-from .extensions import db
+
+from backend.extensions import db, jwt, bcrypt

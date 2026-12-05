@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-const API = "http://127.0.0.1:5000/appointment";
+const API = "http://127.0.0.1:5000/api/appointments/";
 
 export default function PendingAppointments() {
 
@@ -71,7 +71,7 @@ export default function PendingAppointments() {
 
         <div className="dashboard-section">
 
-            <h2>⏳ Pending Appointment Requests</h2>
+            <h2>â³ Pending Appointment Requests</h2>
 
             <table className="dashboard-table">
 

@@ -1,16 +1,17 @@
+
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../services/api";
 
 function Register() {
-
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    name: "",
     email: "",
     password: "",
   });
+
+  const [loading, setLoading] = useState(false);
 
   const change = (e) => {
     setForm({
@@ -20,47 +21,33 @@ function Register() {
   };
 
   const register = async (e) => {
-
     e.preventDefault();
+    setLoading(true);
 
     try {
-
       await api.post("/auth/register", form);
 
-      alert("Registration Successful");
+      alert("Registration Successful! Please Login.");
 
       navigate("/login");
 
     } catch (err) {
+      console.error("Registration error:", err);
 
-      alert("Registration Failed");
-
-      console.log(err);
-
+      alert(
+        err.response?.data?.message ||
+        "Registration Failed"
+      );
+    } finally {
+      setLoading(false);
     }
-
   };
 
   return (
-
     <div style={{ width: 450, margin: "80px auto" }}>
-
       <h1>Create Account</h1>
 
       <form onSubmit={register}>
-
-        <br />
-
-        <input
-          name="name"
-          placeholder="Full Name"
-          value={form.name}
-          onChange={change}
-          style={{ width: "100%", padding: 12 }}
-          required
-        />
-
-        <br />
         <br />
 
         <input
@@ -83,6 +70,7 @@ function Register() {
           value={form.password}
           onChange={change}
           style={{ width: "100%", padding: 12 }}
+          minLength={8}
           required
         />
 
@@ -91,20 +79,23 @@ function Register() {
 
         <button
           type="submit"
+          disabled={loading}
           style={{
             width: "100%",
             padding: 12,
           }}
         >
-          Register
+          {loading ? "Registering..." : "Register"}
         </button>
-
       </form>
 
+      <br />
+
+      <Link to="/login">
+        Already have an account? Login
+      </Link>
     </div>
-
   );
-
 }
 
 export default Register;

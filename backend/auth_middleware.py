@@ -1,19 +1,42 @@
-from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
-from functools import wraps
+﻿from functools import wraps
 from flask import jsonify
+from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
+
+from backend.extensions import db
+from backend.models import User
+
+
+def get_authenticated_user():
+    try:
+        identity = get_jwt_identity()
+        return db.session.get(User, int(identity))
+    except (TypeError, ValueError):
+        return None
+
 
 def role_required(role):
-    def wrapper(fn):
-        @wraps(fn)
-        def decorator(*args, **kwargs):
+
+    def decorator(function):
+
+        @wraps(function)
+        def wrapper(*args, **kwargs):
 
             verify_jwt_in_request()
-            user = get_jwt_identity()
 
-            if user["role"] != role:
-                return jsonify({"error": "Access denied"}), 403
+            user = get_authenticated_user()
 
-            return fn(*args, **kwargs)
+            if user is None:
+                return jsonify({"message": "User account not found"}), 401
 
-        return decorator
-    return wrapper
+            if user.role.lower() != role.lower():
+                return jsonify({"message": "Access denied"}), 403
+
+            return function(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
+def admin_required(function):
+    return role_required("Admin")(function)

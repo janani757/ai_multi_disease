@@ -1,7 +1,23 @@
+﻿import os
+from datetime import timedelta
+
+
 class Config:
 
-    SQLALCHEMY_DATABASE_URI = "sqlite:///hospital.db"
+    DATABASE_URL = os.getenv("DATABASE_URL")
+
+    if DATABASE_URL:
+        SQLALCHEMY_DATABASE_URI = DATABASE_URL.replace(
+            "postgres://", "postgresql://", 1
+        )
+    else:
+        SQLALCHEMY_DATABASE_URI = "sqlite:///hospital.db"
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    JWT_SECRET_KEY = "ai-hospital-secret-key"
+    JWT_SECRET_KEY = os.getenv(
+        "JWT_SECRET_KEY",
+        "local-development-secret-change-before-deploy"
+    )
+
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)

@@ -1,15 +1,17 @@
+
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../services/api";
 
 function Login() {
-
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
     email: "",
     password: "",
   });
+
+  const [loading, setLoading] = useState(false);
 
   const change = (e) => {
     setForm({
@@ -20,41 +22,44 @@ function Login() {
 
   const login = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
-
       const res = await api.post("/auth/login", form);
 
-      localStorage.setItem(
-        "token",
-        res.data.token || res.data.access_token
-      );
+      const token = res.data.access_token;
+      const user = res.data.user;
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify(res.data.user || {})
-      );
+      if (!token || !user) {
+        throw new Error("Invalid login response from server");
+      }
 
-      navigate("/dashboard");
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      if (user.role?.toLowerCase() === "admin") {
+        navigate("/dashboard");
+      } else {
+        navigate("/dashboard");
+      }
 
     } catch (err) {
+      console.error("Login error:", err);
 
-      alert("Invalid Email or Password");
-
-      console.log(err);
-
+      alert(
+        err.response?.data?.message ||
+        "Invalid Email or Password"
+      );
+    } finally {
+      setLoading(false);
     }
-
   };
 
   return (
-
     <div style={{ width: 400, margin: "80px auto" }}>
-
       <h1>AI Hospital Login</h1>
 
       <form onSubmit={login}>
-
         <br />
 
         <input
@@ -85,14 +90,14 @@ function Login() {
 
         <button
           type="submit"
+          disabled={loading}
           style={{
             width: "100%",
             padding: 12,
           }}
         >
-          Login
+          {loading ? "Logging in..." : "Login"}
         </button>
-
       </form>
 
       <br />
@@ -100,11 +105,8 @@ function Login() {
       <Link to="/register">
         Create New Account
       </Link>
-
     </div>
-
   );
-
 }
 
 export default Login;
