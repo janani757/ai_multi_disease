@@ -1,155 +1,85 @@
-import os
-import joblib
 
+import os
+import gc
+import joblib
+import threading
+from contextlib import contextmanager
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-PROJECT_ROOT = os.path.abspath(
-    os.path.join(BASE_DIR, "..", "..")
-)
-
-MODEL_DIR = os.path.join(
-    PROJECT_ROOT,
-    "models"
-)
+PROJECT_ROOT = os.path.abspath(os.path.join(BASE_DIR, "..", ".."))
+MODEL_DIR = os.path.join(PROJECT_ROOT, "models")
 
 
 class ModelLoader:
 
     def __init__(self):
-
-        print("=" * 60)
-        print("PROJECT ROOT :", PROJECT_ROOT)
-        print("MODEL DIR    :", MODEL_DIR)
-        print("=" * 60)
-
-
-        # Store only file names initially
-        # Actual models will load only when requested
-
         self.model_files = {
-
             "diabetes": {
-
                 "model": "diabetes_model.pkl",
                 "scaler": "diabetes_scaler.pkl",
                 "features": "diabetes_features.pkl"
-
             },
-
-
             "cardio": {
-
                 "model": "cardio_model.pkl",
                 "scaler": "cardio_scaler.pkl",
                 "features": "cardio_features.pkl"
-
             },
-
-
             "kidney": {
-
                 "model": "kidney_model.pkl",
                 "scaler": "kidney_scaler.pkl",
                 "features": "kidney_features.pkl"
-
             }
-
         }
 
+        self.lock = threading.Lock()
 
-        # Already loaded models will be stored here
-
-        self.loaded_models = {}
-
-
-        print("\nAI Model Loader Ready")
-        print("Models will load on demand\n")
-
-
+        print("AI Model Loader Ready")
+        print("Models will load one at a time")
 
     def load_file(self, filename):
+        filepath = os.path.join(MODEL_DIR, filename)
 
-        filepath = os.path.join(
-            MODEL_DIR,
-            filename
-        )
-
-
-        print("Loading:", filepath)
-
-
-        if not os.path.exists(filepath):
-
+        if not os.path.isfile(filepath):
             raise FileNotFoundError(
                 f"Model file not found: {filepath}"
             )
 
-
+        print("Loading:", filename)
         return joblib.load(filepath)
 
-
-
-    def get(self, disease):
-
+    @contextmanager
+    def use(self, disease):
         disease = disease.lower()
 
-
         if disease not in self.model_files:
+            raise ValueError(f"{disease} model not found")
 
-            raise Exception(
-                f"{disease} model not found"
-            )
+        with self.lock:
+            model_data = None
 
+            try:
+                print(f"Loading {disease} model...")
 
-        # Return already loaded model
+                files = self.model_files[disease]
 
-        if disease in self.loaded_models:
+                model_data = {
+                    "model": self.load_file(files["model"]),
+                    "scaler": self.load_file(files["scaler"]),
+                    "features": self.load_file(files["features"])
+                }
 
-            return self.loaded_models[disease]
+                print(f"{disease} model loaded successfully")
 
+                yield model_data
 
+            finally:
+                if model_data is not None:
+                    model_data.clear()
+                    del model_data
 
-        print(
-            f"\nLoading {disease} AI model..."
-        )
+                gc.collect()
 
+                print(f"{disease} model cleanup completed")
 
-        files = self.model_files[disease]
-
-
-        model_data = {
-
-
-            "model": self.load_file(
-                files["model"]
-            ),
-
-
-            "scaler": self.load_file(
-                files["scaler"]
-            ),
-
-
-            "features": self.load_file(
-                files["features"]
-            )
-
-        }
-
-
-        self.loaded_models[disease] = model_data
-
-
-        print(
-            f"{disease} model loaded successfully"
-        )
-
-
-        return model_data
-
-
-
-# Single loader instance
 
 loader = ModelLoader()

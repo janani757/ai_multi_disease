@@ -1,3 +1,4 @@
+
 from flask import Blueprint, request, jsonify
 import numpy as np
 
@@ -28,186 +29,167 @@ def recommendation(risk, disease):
 def predict(disease):
 
     try:
-
         disease = disease.lower()
 
-        data = request.get_json()
+        if disease not in ["diabetes", "cardio", "kidney"]:
+            return jsonify({"error": "Invalid disease"}), 404
+
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            return jsonify({"error": "Invalid JSON input"}), 400
 
         print("\n==============================")
         print("Incoming Prediction Request")
-        print(data)
-        print("==============================\n")
+        print("Disease:", disease)
+        print("==============================")
 
-        # FIXED
-        model_data = loader.get(disease)
+        # Only one disease model is loaded at a time.
+        with loader.use(disease) as model_data:
 
-        if model_data is None:
-            return jsonify({
-                "error": f"{disease} model not found"
-            }), 404
+            model = model_data["model"]
+            scaler = model_data["scaler"]
+            features = model_data["features"]
 
-        model = model_data["model"]
-        scaler = model_data["scaler"]
-        features = model_data["features"]
+            values = []
 
-        values = []
+            for feature in features:
 
-        for feature in features:
+                # DIABETES
+                if disease == "diabetes":
 
-            # ---------------- DIABETES ---------------- #
-
-            if disease == "diabetes":
-
-                if feature == "gender":
-                    values.append(
-                        1 if str(data.get("gender", "")).lower() == "male" else 0
-                    )
-                    continue
-
-                if feature == "smoking_history":
-
-                    smoke_map = {
-                        "never": 0,
-                        "former": 1,
-                        "current": 2,
-                        "ever": 3,
-                        "not current": 4,
-                        "no info": 5,
-                        "yes": 2,
-                        "no": 0
-                    }
-
-                    values.append(
-                        smoke_map.get(
-                            str(data.get("smoking_history", "")).lower(),
-                            0
+                    if feature == "gender":
+                        values.append(
+                            1 if str(data.get("gender", "")).lower() == "male" else 0
                         )
-                    )
+                        continue
 
-                    continue
+                    if feature == "smoking_history":
+                        smoke_map = {
+                            "never": 0,
+                            "former": 1,
+                            "current": 2,
+                            "ever": 3,
+                            "not current": 4,
+                            "no info": 5,
+                            "yes": 2,
+                            "no": 0
+                        }
 
-            # ---------------- CARDIO ---------------- #
+                        values.append(
+                            smoke_map.get(
+                                str(data.get("smoking_history", "")).lower(),
+                                0
+                            )
+                        )
+                        continue
 
-            if disease == "cardio":
+                # CARDIO
+                if disease == "cardio":
 
-                if feature == "gender":
+                    if feature == "gender":
+                        values.append(
+                            2 if str(data.get("gender", "")).lower() == "male" else 1
+                        )
+                        continue
 
-                    values.append(
-                        2 if str(data.get("gender", "")).lower() == "male" else 1
-                    )
+                    if feature == "bmi":
+                        height = float(data.get("height", 0)) / 100
+                        weight = float(data.get("weight", 0))
 
-                    continue
+                        bmi = 0
 
-                if feature == "bmi":
+                        if height > 0:
+                            bmi = round(weight / (height * height), 2)
 
-                    height = float(data.get("height", 0)) / 100
-                    weight = float(data.get("weight", 0))
+                        values.append(bmi)
+                        continue
 
-                    bmi = 0
+                # KIDNEY
+                if disease == "kidney":
 
-                    if height > 0:
-                        bmi = round(weight / (height * height), 2)
+                    if feature == "Hypertension (yes/no)":
+                        values.append(
+                            1 if str(data.get(feature, "")).lower() == "yes" else 0
+                        )
+                        continue
 
-                    values.append(bmi)
+                    if feature == "Diabetes mellitus (yes/no)":
+                        values.append(
+                            1 if str(data.get(feature, "")).lower() == "yes" else 0
+                        )
+                        continue
 
-                    continue
+                    if feature == "Smoking status":
+                        values.append(
+                            1 if str(data.get(feature, "")).lower()
+                            in ["yes", "current"] else 0
+                        )
+                        continue
 
-            # ---------------- KIDNEY ---------------- #
+                values.append(float(data.get(feature, 0)))
 
-            if disease == "kidney":
+            x = np.array(values, dtype=float).reshape(1, -1)
 
-                if feature == "Hypertension (yes/no)":
+            x = scaler.transform(x)
 
-                    values.append(
-                        1 if str(data.get(feature, "")).lower() == "yes" else 0
-                    )
+            prediction = int(model.predict(x)[0])
 
-                    continue
+            if not hasattr(model, "predict_proba"):
+                raise ValueError(
+                    "This model does not support probability prediction"
+                )
 
-                if feature == "Diabetes mellitus (yes/no)":
+            probabilities = model.predict_proba(x)[0]
 
-                    values.append(
-                        1 if str(data.get(feature, "")).lower() == "yes" else 0
-                    )
+            if len(probabilities) < 2:
+                raise ValueError(
+                    "Model does not provide two-class probabilities"
+                )
 
-                    continue
+            probability = float(probabilities[1])
 
-                if feature == "Smoking status":
+            risk = risk_level(probability)
+            advice = recommendation(risk, disease)
 
-                    values.append(
-                        1 if str(data.get(feature, "")).lower() in ["yes", "current"] else 0
-                    )
+            # Save history while prediction result is available.
+            patient_id = data.get("patient_id")
 
-                    continue
+            if patient_id not in [None, ""]:
 
-            values.append(
-                float(data.get(feature, 0))
-            )
+                history = PredictionHistory(
+                    patient_id=int(patient_id),
+                    disease=disease,
+                    prediction=prediction,
+                    probability=round(probability * 100, 2),
+                    risk=risk,
+                    recommendation=advice
+                )
 
-        x = np.array(values).reshape(1, -1)
+                db.session.add(history)
+                db.session.commit()
 
-        x = scaler.transform(x)
+                print("Prediction History Saved")
 
-        prediction = int(model.predict(x)[0])
+            else:
+                print("Patient ID Missing")
 
-        probability = float(
-            model.predict_proba(x)[0][1]
-        )
+            result = {
+                "prediction": prediction,
+                "probability": round(probability * 100, 2),
+                "risk": risk,
+                "recommendation": advice
+            }
 
-        risk = risk_level(probability)
-
-        advice = recommendation(risk, disease)
-
-        patient_id = data.get("patient_id")
-
-        print("Patient ID :", patient_id)
-
-        if patient_id not in [None, ""]:
-
-            history = PredictionHistory(
-
-                patient_id=int(patient_id),
-
-                disease=disease,
-
-                prediction=prediction,
-
-                probability=round(probability * 100, 2),
-
-                risk=risk,
-
-                recommendation=advice
-
-            )
-
-            db.session.add(history)
-
-            db.session.commit()
-
-            print("Prediction History Saved")
-
-        else:
-
-            print("Patient ID Missing")
-
-        return jsonify({
-
-            "prediction": prediction,
-
-            "probability": round(probability * 100, 2),
-
-            "risk": risk,
-
-            "recommendation": advice
-
-        })
+        # Model references are released after leaving loader.use()
+        return jsonify(result), 200
 
     except Exception as e:
 
-        print("Prediction Error :", str(e))
+        db.session.rollback()
+
+        print("Prediction Error:", str(e))
 
         return jsonify({
-
             "error": str(e)
-
         }), 500
