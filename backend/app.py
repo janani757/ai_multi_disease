@@ -16,12 +16,10 @@ from backend.routes.patient import patient_bp
 from backend.routes.doctor import doctor_bp
 from backend.routes.appointment import appointment_bp
 from backend.routes.user import user_bp
-
 from backend.routes.predict import predict_bp
 from backend.routes.analytics import analytics_bp
 from backend.routes.chatbot import chatbot_bp
 from backend.routes.monitoring import monitoring_bp
-
 from backend.routes.history import history_bp
 from backend.routes.reports import report_bp
 
@@ -33,8 +31,33 @@ load_dotenv()
 app = Flask(__name__)
 app.config.from_object(Config)
 
-# Configure CORS
-CORS(app, resources={r"/*": {"origins": "*"}})
+# CORS configuration for Vercel frontend
+allowed_origins = [
+    "https://ai-multi-disease-nm2s.vercel.app",
+    "https://ai-multi-disease.vercel.app",
+]
+
+CORS(
+    app,
+    resources={
+        r"/*": {
+            "origins": allowed_origins,
+            "methods": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "OPTIONS",
+            ],
+            "allow_headers": [
+                "Content-Type",
+                "Authorization",
+            ],
+        }
+    },
+    supports_credentials=False,
+)
 
 # Initialize extensions
 db.init_app(app)
@@ -44,8 +67,8 @@ migrate.init_app(app, db)
 # Initialize SocketIO
 socketio = SocketIO(
     app,
-    cors_allowed_origins="*",
-    async_mode="threading"
+    cors_allowed_origins=allowed_origins,
+    async_mode="threading",
 )
 
 
@@ -70,7 +93,7 @@ app.register_blueprint(report_bp, url_prefix="/api/reports")
 def home():
     return jsonify({
         "message": "AI Multi Disease Detection API Running",
-        "status": "success"
+        "status": "success",
     })
 
 
@@ -78,7 +101,7 @@ def home():
 @app.route("/health")
 def health():
     return jsonify({
-        "status": "healthy"
+        "status": "healthy",
     })
 
 
@@ -90,5 +113,5 @@ if __name__ == "__main__":
         app,
         host="0.0.0.0",
         port=port,
-        debug=False
+        debug=False,
     )
