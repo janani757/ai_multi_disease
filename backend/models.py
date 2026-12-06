@@ -37,7 +37,6 @@ class User(db.Model):
         server_default=db.func.now()
     )
 
-    # One User can have one Patient profile
     patient = db.relationship(
         "Patient",
         back_populates="user",
@@ -58,7 +57,6 @@ class Patient(db.Model):
         primary_key=True
     )
 
-    # Link Patient profile with User account
     user_id = db.Column(
         db.Integer,
         db.ForeignKey("users.id"),
@@ -71,29 +69,17 @@ class Patient(db.Model):
         nullable=False
     )
 
-    age = db.Column(
-        db.Integer
-    )
+    age = db.Column(db.Integer)
 
-    gender = db.Column(
-        db.String(20)
-    )
+    gender = db.Column(db.String(20))
 
-    phone = db.Column(
-        db.String(20)
-    )
+    phone = db.Column(db.String(20))
 
-    email = db.Column(
-        db.String(120)
-    )
+    email = db.Column(db.String(120))
 
-    address = db.Column(
-        db.Text
-    )
+    address = db.Column(db.Text)
 
-    blood_group = db.Column(
-        db.String(10)
-    )
+    blood_group = db.Column(db.String(10))
 
     created_at = db.Column(
         db.DateTime,
@@ -124,25 +110,15 @@ class Doctor(db.Model):
         nullable=False
     )
 
-    specialization = db.Column(
-        db.String(100)
-    )
+    specialization = db.Column(db.String(100))
 
-    experience = db.Column(
-        db.Integer
-    )
+    experience = db.Column(db.Integer)
 
-    phone = db.Column(
-        db.String(20)
-    )
+    phone = db.Column(db.String(20))
 
-    email = db.Column(
-        db.String(120)
-    )
+    email = db.Column(db.String(120))
 
-    availability = db.Column(
-        db.String(100)
-    )
+    availability = db.Column(db.String(100))
 
     created_at = db.Column(
         db.DateTime,
@@ -175,13 +151,9 @@ class Appointment(db.Model):
         nullable=False
     )
 
-    date = db.Column(
-        db.String(50)
-    )
+    date = db.Column(db.String(50))
 
-    time = db.Column(
-        db.String(50)
-    )
+    time = db.Column(db.String(50))
 
     status = db.Column(
         db.String(50),
@@ -227,8 +199,9 @@ class PredictionHistory(db.Model):
         db.String(100)
     )
 
+    # Corrected: matches Neon PostgreSQL INTEGER column
     prediction = db.Column(
-        db.String(100)
+        db.Integer
     )
 
     probability = db.Column(
@@ -253,6 +226,7 @@ class PredictionHistory(db.Model):
         backref="prediction_history"
     )
 
+
 # ==========================================
 # PATIENT MONITORING MODEL
 # ==========================================
@@ -261,7 +235,10 @@ class MonitoringRecord(db.Model):
 
     __tablename__ = "monitoring_records"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
     patient_id = db.Column(
         db.Integer,
@@ -271,9 +248,13 @@ class MonitoringRecord(db.Model):
     )
 
     heart_rate = db.Column(db.Float)
+
     systolic_bp = db.Column(db.Float)
+
     diastolic_bp = db.Column(db.Float)
+
     temperature = db.Column(db.Float)
+
     spo2 = db.Column(db.Float)
 
     notes = db.Column(db.Text)
@@ -288,4 +269,3 @@ class MonitoringRecord(db.Model):
         "Patient",
         backref="monitoring_records"
     )
-
