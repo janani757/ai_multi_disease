@@ -6,3 +6,7 @@ __pycache__/
 frontend/node_modules/
 .env
 
+__pycache__/
+*.py[cod]
+backend/ml/load_models.py.backup
+backup_before_deploy_*/
