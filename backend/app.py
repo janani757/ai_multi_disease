@@ -35,6 +35,7 @@ app.config.from_object(Config)
 allowed_origins = [
     "https://ai-multi-disease-nm2s.vercel.app",
     "https://ai-multi-disease.vercel.app",
+    "https://ai-multi-disease-djxh.vercel.app",
 ]
 
 CORS(
