@@ -2,7 +2,7 @@ import axios from "axios";
 
 const api = axios.create({
 
-    baseURL: "https://ai-multi-disease-29h5.onrender.com/api"S
+    baseURL: "https://ai-multi-disease-2-mac9.onrender.com/api"S
 
 });
 
