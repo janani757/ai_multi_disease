@@ -15,9 +15,17 @@ class Config:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
+    DATABASE_HOSTADDR = os.getenv("DATABASE_HOSTADDR")
+    SQLALCHEMY_ENGINE_OPTIONS = (
+        {"connect_args": {"hostaddr": DATABASE_HOSTADDR}}
+        if DATABASE_HOSTADDR
+        else {}
+    )
+
     JWT_SECRET_KEY = os.getenv(
         "JWT_SECRET_KEY",
         "local-development-secret-change-before-deploy"
     )
 
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
+
