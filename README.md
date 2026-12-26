@@ -1,88 +1,110 @@
-# AI Multi Disease Detection System
+# AI-Powered Multi-Disease Prediction & Hospital Management System
 
-An AI-powered healthcare support application designed to predict multiple diseases using machine learning models. The platform provides a user-friendly interface for entering medical parameters and viewing prediction results.
+An AI-powered healthcare application that predicts the risk of **Diabetes, Heart Disease (Cardio), and Chronic Kidney Disease** using trained Machine Learning models. The platform also provides hospital management functionality through a web-based interface.
 
-## 🚀 Project Overview
+## 🚀 Live Deployment
 
-The AI Multi Disease Detection System integrates machine learning with a web application to support preliminary disease risk prediction.
-
-The system currently focuses on:
-
-- Diabetes Prediction
-- Cardiovascular Disease Prediction
-- Kidney Disease Prediction
+| Component | Link |
+|---|---|
+| Frontend (Vercel) | https://ai-multi-disease-djxh.vercel.app |
+| Backend (Render) | https://ai-multi-disease-2-mac9.onrender.com |
+| Backend Health | https://ai-multi-disease-2-mac9.onrender.com/api/health |
+| GitHub Repository | https://github.com/janani757/ai_multi_disease |
 
 ## ✨ Key Features
 
-- Multiple Disease Prediction
-- Machine Learning Model Integration
-- Interactive React User Interface
-- Flask REST API Backend
-- Patient and Doctor Authentication
-- JWT-Based Authentication
-- Prediction Results Dashboard
-- PDF Report Generation
-- AI Chatbot Support
-- Health Monitoring Dashboard
-- Prediction History and Analytics
+- **Diabetes Prediction:** Machine Learning-based diabetes risk prediction.
+- **Heart Disease Prediction:** Predicts cardiovascular disease risk.
+- **Kidney Disease Prediction:** Estimates kidney disease risk using patient health parameters.
+- **Hospital Management:** Web-based healthcare management functionality.
+- **Risk Classification:** Displays prediction results, probability, and risk categories.
+- **Patient Management:** Supports patient-related application workflows.
+- **Database Integration:** PostgreSQL database integration using Neon.
+- **REST API:** Flask-powered backend prediction endpoints.
+- **Responsive Interface:** React-based frontend.
+- **Memory-Efficient Deployment:** Compact tree-based model loading to reduce peak memory consumption during predictions.
 
-## 🛠️ Technologies Used
+## 🧠 Machine Learning Models
 
-### Frontend
+The application uses trained Random Forest models for three disease prediction tasks.
+
+| Model | Algorithm |
+|---|---|
+| Diabetes | Random Forest Classifier |
+| Heart Disease | Random Forest Classifier |
+| Kidney Disease | Random Forest Classifier |
+
+### Memory Optimization
+
+To support deployment within limited server memory:
+
+- Converted trained Random Forest models into compact individual decision-tree files.
+- Implemented a StreamingForest prediction mechanism.
+- Loads and evaluates one decision tree at a time.
+- Aggregates individual tree probabilities to generate the final prediction.
+- Preserved the original trained model files.
+
+This optimization helped the application run successfully within the Render deployment environment.
+
+## 🛠️ Technology Stack
+
+**Frontend**
 - React.js
 - JavaScript
 - HTML5
 - CSS3
 
-### Backend
+**Backend**
 - Python
 - Flask
-- Flask REST API
-- Flask-CORS
-- JWT Authentication
+- Flask REST APIs
+- Gunicorn
 
-### Machine Learning
-- Python
+**Machine Learning**
 - Scikit-learn
-- XGBoost
 - NumPy
-- Pandas
+- SciPy
+- Joblib
+- Random Forest
 
-### Database
-- SQLite
-- PostgreSQL (deployment configuration)
+**Database**
+- PostgreSQL
+- Neon Database
 
-### Deployment
-- Vercel – Frontend
-- Render – Backend
+**Deployment**
+- Vercel – Frontend Hosting
+- Render – Backend Hosting
+- GitHub – Version Control
 
-## 🏗️ System Architecture
+## 📂 Project Structure
 
 ```text
-              User
-               |
-               v
-        React Frontend
-               |
-               v
-          Flask API
-               |
-       +-------+-------+
-       |       |       |
-       v       v       v
-    Diabetes Cardio  Kidney
-     Model    Model   Model
-       |       |       |
-       +-------+-------+
-               |
-               v
-        Prediction Result
-               |
-               v
-        Dashboard / Report
+ai_multi_disease/
+│
+├── backend/
+│   ├── app.py
+│   ├── config.py
+│   ├── routes/
+│   ├── services/
+│   ├── ml/
+│   │   ├── compact_forest.py
+│   │   └── load_models.py
+│   └── requirements.txt
+│
+├── frontend/
+│
+├── models/
+│   ├── diabetes_compact/
+│   ├── cardio_compact/
+│   ├── kidney_compact/
+│   ├── diabetes_model.pkl
+│   ├── cardio_model.pkl
+│   └── kidney_model.pkl
+│
+└── README.md
 ```
 
-## ⚙️ Local Installation
+## ⚙️ Installation and Setup
 
 ### 1. Clone the Repository
 
@@ -91,78 +113,126 @@ git clone https://github.com/janani757/ai_multi_disease.git
 cd ai_multi_disease
 ```
 
-### 2. Create a Python Virtual Environment
+### 2. Backend Setup
 
-```powershell
-py -3.11 -m venv venv
+```bash
+cd backend
+python -m venv venv
+```
+
+Activate the virtual environment.
+
+**Windows:**
+
+```bash
 venv\Scripts\activate
 ```
 
-### 3. Install Backend Dependencies
+Install dependencies:
 
-```powershell
+```bash
 pip install -r requirements.txt
 ```
 
-### 4. Start the Backend
+Configure the required environment variables for the database and application.
 
-From the project root directory:
+Start the backend:
 
-```powershell
-$env:PYTHONPATH="$PWD;$PWD\backend"
-python -m backend.app
+```bash
+python app.py
 ```
 
-Backend URL:
+### 3. Frontend Setup
 
-```text
-http://127.0.0.1:5000
-```
+Open the frontend directory and install dependencies:
 
-### 5. Start the Frontend
-
-Open another terminal:
-
-```powershell
-cd frontend
+```bash
 npm install
+```
+
+Configure the backend API URL using the frontend environment variable:
+
+```env
+REACT_APP_API_URL=http://127.0.0.1:5000
+```
+
+Start the frontend:
+
+```bash
 npm start
 ```
 
-Frontend URL:
+## 🔗 Prediction API Endpoints
+
+| Disease | Method | Endpoint |
+|---|---|---|
+| Diabetes | POST | `/api/predict/diabetes` |
+| Cardio | POST | `/api/predict/cardio` |
+| Kidney | POST | `/api/predict/kidney` |
+
+The prediction APIs return:
+- Prediction result
+- Prediction probability
+- Risk classification
+- Health recommendation
+
+## ☁️ Deployment Architecture
 
 ```text
-http://localhost:3000
+           User
+             |
+             v
+     React Frontend
+        (Vercel)
+             |
+             v
+      Flask REST API
+        (Render)
+             |
+       +-----+------+
+       |     |      |
+       v     v      v
+    Diabetes Cardio Kidney
+      ML      ML     ML
+       |     |      |
+       +-----+------+
+             |
+             v
+      Neon PostgreSQL
 ```
 
-## 🌐 Live Deployment
+## 🔒 Security and Configuration
 
-- **Frontend:** https://ai-multi-disease-avcb.vercel.app/
-- **Backend API:** https://ai-multi-disease-29h5.onrender.com
+- Environment-based configuration.
+- Database credentials managed through deployment environment variables.
+- API-based frontend and backend communication.
+- CORS configuration for the deployed frontend.
 
-## 🎯 Project Objective
+Never commit database passwords, secret keys, or private credentials to GitHub.
 
-The primary objective is to develop an AI-powered platform that integrates multiple machine learning models into a single healthcare support application, making preliminary disease risk prediction more accessible.
+## 🧪 Testing and Verification
 
-## 🔮 Future Enhancements
+The following deployment checks have been completed:
 
-- Improve prediction accuracy through advanced machine learning techniques.
-- Integrate additional disease prediction models.
-- Enhance patient health analytics.
-- Improve doctor-patient collaboration.
-- Strengthen application security.
-- Expand cloud deployment capabilities.
+- Diabetes prediction API – Passed.
+- Cardio prediction API – Passed.
+- Kidney prediction API – Passed.
+- Compact model loading – Passed.
+- Frontend and backend integration – Verified.
+- Production deployment – Verified.
 
-## ⚠️ Disclaimer
+## ⚠️ Medical Disclaimer
 
-This project is developed for educational and research purposes only. Its predictions are not medical diagnoses and must not be used for treatment decisions. Always consult qualified healthcare professionals and use clinically validated laboratory tests.
+This project is developed for educational and research purposes. Predictions are not a substitute for professional medical diagnosis, clinical evaluation, or treatment.
 
 ## 👩‍💻 Author
 
 **Janani K**
 
-GitHub: [@janani757](https://github.com/janani757)
+BE Computer Science and Engineering
+
+GitHub: https://github.com/janani757
 
 ---
 
-⭐ If you find this project interesting, consider giving the repository a star.
+⭐ If you find this project interesting, consider giving the repository a star!
