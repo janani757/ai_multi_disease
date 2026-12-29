@@ -10,7 +10,7 @@ An AI-powered healthcare application that predicts the risk of **Diabetes, Heart
 | Backend (Render) | https://ai-multi-disease-2-mac9.onrender.com |
 | Backend Health | https://ai-multi-disease-2-mac9.onrender.com/api/health |
 | GitHub Repository | https://github.com/janani757/ai_multi_disease |
-
+LIVE DEMO VIDEO:[https://youtu.be/qZ2nf0DrLK8](https://youtu.be/qZ2nf0DrLK8)
 ## ✨ Key Features
 
 - **Diabetes Prediction:** Machine Learning-based diabetes risk prediction.
